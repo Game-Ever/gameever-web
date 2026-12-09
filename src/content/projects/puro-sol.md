@@ -11,6 +11,7 @@ platforms:
 genre:
   en: "Advertising"
   es: "Publicidad"
+featured: 6
 cover: "../../assets/projects/puro-sol/cover.jpg"
 summary:
   en: "Twelve years of 3D animated campaigns for PuroSol, in Paraguay."

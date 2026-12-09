@@ -1,0 +1,39 @@
+---
+// Page not found (served by the hosting for any missing address: ErrorDocument in .htaccess). Bilingual, since the
+// visitor may come from either language; English first, like the rest of the site.
+import Base from '../layouts/Base.astro';
+import Dot from '../components/Dot.astro';
+import Legal from '../components/Legal.astro';
+import { url } from '../i18n';
+---
+<Base lang="en" path="404.html" single title="Page not found" variant="page">
+  <main class="nf">
+    <div class="wrap">
+      <span class="mono kicker tag">Error 404</span>
+      <h1 class="wide"><Dot text="Page not found." /></h1>
+      <p lang="es" class="es">Página no encontrada.</p>
+      <p class="lead">The page may have moved. Our work is all here: <span lang="es">La página puede haberse movido. Todo nuestro trabajo está acá:</span></p>
+      <div class="links">
+        <a class="btn" href={url('en', 'work')}>All work</a>
+        <a class="btn" href={url('es', 'work')} lang="es">Todos los proyectos</a>
+        <a class="btn ghost" href={url('en')}>Home</a>
+      </div>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap"><Legal lang="en" /></div></footer>
+</Base>
+
+<style>
+  .nf { padding: calc(var(--header-h) + 96px) 0 120px; min-height: 70vh; }
+  .tag { display: inline-block; background: var(--pink); color: #fff; padding: 4px 10px; }
+  h1 { font-size: var(--title-size); line-height: 1.02; margin-top: 18px; }
+  .es { font-size: var(--subtitle-size); color: var(--mute); font-weight: 700; margin-top: 6px; }
+  .lead { color: var(--fg2); font-size: var(--body-size); max-width: 60ch; margin-top: 28px; }
+  .lead span { display: block; }
+  .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .btn { background: var(--pink); color: #fff; font-weight: 700; padding: 12px 22px; border-radius: 999px; }
+  .btn:hover { background: var(--pink-d); }
+  .btn.ghost { background: none; border: 2px solid var(--line2); color: var(--fg); padding: 10px 20px; }
+  .btn.ghost:hover { border-color: var(--fg); }
+  .foot { padding: 40px 0 20px; }
+</style>

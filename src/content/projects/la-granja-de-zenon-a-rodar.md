@@ -12,6 +12,7 @@ platforms:
 genre:
   en: "Kids music"
   es: "Música infantil"
+featured: 2
 # Cover (4:3, the characters) and hero (the scene): two frames of the most viewed clip, "Arreglando el Auto".
 cover: "../../assets/projects/la-granja-de-zenon-a-rodar/cover.jpg"
 heroImage: "../../assets/projects/la-granja-de-zenon-a-rodar/hero.jpg"

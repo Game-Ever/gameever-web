@@ -1,0 +1,64 @@
+---
+// Privacy policies and terms of use (src/content/legal/), at the same addresses as on the old site
+// (/portfolio-items/<slug>/), because the app stores link to them. English only, like the originals.
+import Base from '../../layouts/Base.astro';
+import Dot from '../../components/Dot.astro';
+import Legal from '../../components/Legal.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('legal');
+  return docs.map((doc) => ({ params: { slug: doc.id }, props: { doc } }));
+}
+const { doc } = Astro.props;
+const { Content } = await render(doc);
+const { title, product, effective, dateLabel, languages } = doc.data;
+---
+<Base lang="en" path={`portfolio-items/${doc.id}/`} single title={product === 'Game Ever' ? title : `${title} · ${product}`} description={`${title} for ${product}, by Game Ever.`} variant="page">
+  <main class="doc">
+    <div class="wrap">
+      <span class="mono kicker tag">Legal · {product}</span>
+      <h1 class="wide"><Dot text={`${title}.`} /></h1>
+      {effective && <p class="mono date">{dateLabel}: {effective}</p>}
+      {languages && (
+        <nav class="langs mono" aria-label="Language">
+          <a href="#english">English</a><a href="#espanol" lang="es">Español</a>
+        </nav>
+      )}
+      <div class="body">
+        <Content />
+      </div>
+    </div>
+  </main>
+  <footer class="foot">
+    <div class="wrap"><Legal lang="en" /></div>
+  </footer>
+</Base>
+
+<style>
+  .doc { padding: calc(var(--header-h) + 64px) 0 96px; }
+  .tag { display: inline-block; background: var(--pink); color: #fff; padding: 4px 10px; }
+  h1 { font-size: var(--title-size); line-height: 1.02; margin-top: 18px; max-width: 18ch; }
+  .date { color: var(--mute); margin-top: 18px; text-transform: none; letter-spacing: 0.04em; }
+  .body { max-width: 72ch; margin-top: 48px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .langs { display: flex; gap: 8px; margin-top: 22px; }
+  .langs a { border: 2px solid var(--line2); border-radius: 999px; padding: 6px 14px; color: var(--fg); }
+  .langs a:hover { border-color: var(--pink); color: var(--pink); }
+  .body :global(h2), .body :global(h3) { font-size: clamp(19px, 1.6vw, 23px); font-weight: 800; line-height: 1.25; margin: 44px 0 14px; }
+  /* English / Español: the language a bilingual document switches to. */
+  .body :global(h2.lang) { font-family: var(--mono); font-size: 14px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pink); margin: 56px 0 0; padding-top: 20px; border-top: 2px solid var(--pink); scroll-margin-top: calc(var(--header-h) + 16px); }
+  .body :global(h2.lang:first-child) { margin-top: 24px; }
+  .body :global(h2.lang + h3), .body :global(h2.lang + p) { margin-top: 20px; }
+  .body :global(p), .body :global(li) { color: var(--fg2); font-size: 16px; line-height: 1.65; }
+  .body :global(p) { margin-top: 12px; }
+  .body :global(strong) { color: var(--fg); }
+  .body :global(ul) { margin: 12px 0 0; padding-left: 22px; display: grid; gap: 6px; }
+  .body :global(li::marker) { color: var(--pink); }
+  .body :global(a) { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .body :global(a:hover) { color: var(--fg); }
+  .foot { padding: 40px 0 20px; }
+  @media (max-width: 640px) {
+    .doc { padding-top: calc(var(--header-h) + 36px); }
+    .body { margin-top: 32px; }
+  }
+</style>

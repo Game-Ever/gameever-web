@@ -13,7 +13,7 @@ platforms:
 genre:
   en: "Action · Arcade"
   es: "Acción · Arcade"
-featured: 8
+featured: 4
 # Square cover from the studio (2026-11-17): cards and the thumbnail next to the title. The old 4:3 cover.jpg stays in the folder.
 cover: "../../assets/projects/juanito-arcade-mayhem/cover-square.jpg"
 summary:

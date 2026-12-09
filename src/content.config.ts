@@ -86,4 +86,21 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { projects };
+// Privacy policies and terms of use of our games (src/content/legal/<slug>.md), served at /portfolio-items/<slug>/,
+// the same addresses as on the old site, because the app stores link to them. English only, like the originals.
+const legal = defineCollection({
+  loader: glob({ pattern: ['**/*.md', '!_*.md'], base: './src/content/legal' }),
+  schema: z.object({
+    title: z.string(),
+    /** The game or app it covers ("Game Ever" for the studio-wide policy). */
+    product: z.string(),
+    /** As written in the document, e.g. "November 1, 2019". */
+    effective: z.string().optional(),
+    /** What the date is called in the document ("Effective date" or "Last updated"). */
+    dateLabel: z.string().default('Effective date'),
+    /** The text comes in English and Spanish (<h2 class="lang" id="english|espanol">): links to jump between them. */
+    languages: z.boolean().default(false),
+  }),
+});
+
+export const collections = { projects, legal };

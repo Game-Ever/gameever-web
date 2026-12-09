@@ -1,6 +1,6 @@
 // The two "Qué hacemos" cards (games and animation): which project and which YouTube video each one shows.
-// These projects are left out of the home's "Trabajo seleccionado" so nothing repeats on the home;
-// they still appear on the full projects page.
+// The card only borrows the project's video and image (it links to the filtered projects page), so the project
+// can still be picked for the home's "Trabajo seleccionado".
 // - start / end (seconds): the stretch of the video that loops; leave end out to loop the whole video.
 // - portrait: the video is vertical footage inside a 16:9 frame (black sides); it is zoomed so the vertical
 //   part fills the card, and focus (0 = top, 100 = bottom) picks which band of it stays in view.
@@ -12,5 +12,3 @@ export const WORLDS: Record<'games' | 'animation', World> = {
   // Official music video (3 min 9 s): loops whole, skipping the first seconds.
   animation: { project: 'lit-killah-bizarrap-flexin', video: 'YWdcQfjdzBc', start: 8 },
 };
-
-export const WORLD_PROJECTS: string[] = Object.values(WORLDS).map((w) => w.project);

@@ -10,7 +10,6 @@ platforms:
 genre:
   en: "Educational · Math"
   es: "Educativo · Matemática"
-featured: 7
 cover: "../../assets/projects/necromather/necro.png"
 # Phone header: the square cover (the logo of the header art does not fit a square crop).
 heroMobile: "../../assets/projects/necromather/necro.png"

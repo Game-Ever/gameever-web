@@ -4,8 +4,9 @@ import logo from '../assets/logo-game-ever.png';
 import { type Lang, useT, url } from '../i18n';
 
 // home: full menu over the reel · page: full menu, always solid · project: back link to all projects
-interface Props { lang: Lang; path: string; variant: 'home' | 'page' | 'project' }
-const { lang, path, variant } = Astro.props;
+// single: a page in one language only (no language switch).
+interface Props { lang: Lang; path: string; variant: 'home' | 'page' | 'project'; single?: boolean }
+const { lang, path, variant, single = false } = Astro.props;
 const t = useT(lang);
 const other: Lang = lang === 'en' ? 'es' : 'en';
 const home = url(lang);
@@ -26,9 +27,11 @@ const links = [
     ) : (
       <a class="back" href={url(lang, "work")}>{t("project.allWork")}</a>
     )}
-    <a class="lang" href={url(other, path)} hreflang={other} lang={other}>
-      <span aria-current="true">{lang.toUpperCase()}</span> / {other.toUpperCase()}
-    </a>
+    {!single && (
+      <a class="lang" href={url(other, path)} hreflang={other} lang={other}>
+        <span aria-current="true">{lang.toUpperCase()}</span> / {other.toUpperCase()}
+      </a>
+    )}
     {variant !== 'project' && (
       <button class="burger" aria-label={t('nav.menu')} aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button>
     )}

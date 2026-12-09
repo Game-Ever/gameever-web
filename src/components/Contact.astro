@@ -6,9 +6,9 @@ import Legal from './Legal.astro';
 interface Props { lang: Lang }
 const t = useT(Astro.props.lang);
 
-// Form delivery: set PUBLIC_FORM_ENDPOINT (and PUBLIC_FORM_KEY for services like Web3Forms) at build
-// time to post the form to a form service. Without them, submitting opens the visitor's email app
-// with the message ready to send to info@, so the form always works.
+// Form delivery: on gameeverstudio.com the build sets PUBLIC_FORM_ENDPOINT=/contact.php (public/contact.php, PHP on
+// the GreenGeeks hosting, mails info@). PUBLIC_FORM_KEY is only for services like Web3Forms. Without an endpoint
+// (GitHub Pages preview, which has no PHP), submitting opens the visitor's email app with the message ready for info@.
 const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
 const formKey = import.meta.env.PUBLIC_FORM_KEY ?? '';
 const msgs = { sending: t('form.sending'), send: t('form.send'), ok: t('form.ok'), error: t('form.error'), mailto: t('form.mailto'), subject: t('form.subject') };
@@ -171,7 +171,7 @@ const msgs = { sending: t('form.sending'), send: t('form.send'), ok: t('form.ok'
         const res = await fetch(form.dataset.endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ ...data, subject, from_name: 'gameeverstudio.com', ...(form.dataset.key ? { access_key: form.dataset.key } : {}) }),
+          body: JSON.stringify({ ...data, subject, lang: document.documentElement.lang, from_name: 'gameeverstudio.com', ...(form.dataset.key ? { access_key: form.dataset.key } : {}) }),
         });
         if (!res.ok) throw new Error(String(res.status));
         form.reset();

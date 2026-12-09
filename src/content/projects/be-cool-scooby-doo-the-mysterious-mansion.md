@@ -11,7 +11,7 @@ platforms:
 genre:
   en: "Hidden objects"
   es: "Objetos ocultos"
-featured: 2
+featured: 3
 cover: "../../assets/projects/be-cool-scooby-doo-the-mysterious-mansion/cover.png"
 heroImage: "../../assets/projects/be-cool-scooby-doo-the-mysterious-mansion/hero.png"
 summary:

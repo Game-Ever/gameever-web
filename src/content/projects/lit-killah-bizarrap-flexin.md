@@ -11,7 +11,6 @@ platforms:
 genre:
   en: "Music video"
   es: "Videoclip"
-featured: 6
 cover: "../../assets/projects/lit-killah-bizarrap-flexin/cover.jpg"
 summary:
   en: "3D animated music video for LIT killah and Bizarrap, with 200M+ views."

@@ -13,7 +13,6 @@ platforms:
 genre:
   en: "Racing"
   es: "Carreras"
-featured: 5
 cover: "../../assets/projects/fiat-race/diseno-sin-titulo-5.png"
 summary:
   en: "Racing advergame for Fiat: web, mobile and two arcade cabinets for the 2015 Motor Show."

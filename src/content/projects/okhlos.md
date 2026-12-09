@@ -9,7 +9,6 @@ platforms:
 genre:
   en: "Action · Strategy · Comedy"
   es: "Acción · Estrategia · Comedia"
-featured: 3
 cover: "../../assets/projects/okhlos/cover.jpg"
 summary:
   en: "Official key art for Okhlos: Omega, published by Devolver Digital."

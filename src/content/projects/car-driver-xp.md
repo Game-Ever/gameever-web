@@ -10,7 +10,7 @@ platforms:
 genre:
   en: "Racing · Road safety"
   es: "Carreras · Seguridad vial"
-featured: 4
+featured: 5
 agency: { name: "Almacén", url: "https://almacen.tv" }
 cover: "../../assets/projects/car-driver-xp/michelinportada.png"
 summary:

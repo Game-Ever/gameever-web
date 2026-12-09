@@ -73,19 +73,62 @@ async function checkThumb(videoId: string) {
 </style>
 
 <script>
-  document.addEventListener('click', (e) => {
+  // One click plays the video. An iframe with autoplay=1 is blocked by some browsers (a second click was needed),
+  // so the player is built with YouTube's IFrame API and started with playVideo(); if the browser still blocks it
+  // (state -1 unstarted or 5 cued after 800 ms), it starts muted. The API loads on hover / focus of a poster, so the
+  // click answers fast.
+  type YTPlayer = { playVideo(): void; mute(): void; getPlayerState(): number; getIframe(): HTMLIFrameElement; destroy(): void };
+  const w = window as any;
+  let api: Promise<any> | undefined;
+  function loadApi() {
+    if (w.YT?.Player) return Promise.resolve(w.YT);
+    api ??= new Promise((resolve) => {
+      const prev = w.onYouTubeIframeAPIReady;
+      w.onYouTubeIframeAPIReady = () => { prev?.(); resolve(w.YT); };
+      const s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api';
+      s.async = true;
+      document.head.append(s);
+    });
+    return api;
+  }
+  const preload = (e: Event) => { if ((e.target as HTMLElement).closest?.('.yt-lite .frame')) loadApi(); };
+  document.addEventListener('pointerover', preload, { passive: true });
+  document.addEventListener('focusin', preload);
+
+  const players = new Map<HTMLElement, YTPlayer>();
+  document.addEventListener('click', async (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.yt-lite .frame');
-    if (!btn || btn.querySelector('iframe')) return;
+    if (!btn || btn.dataset.playing) return;
+    btn.dataset.playing = '1';
     btn.dataset.poster = btn.innerHTML; // restored by stopVideos() when the video is hidden
-    const iframe = document.createElement('iframe');
-    iframe.src = `https://www.youtube-nocookie.com/embed/${btn.dataset.id}?autoplay=1&rel=0`;
-    iframe.title = btn.dataset.title ?? '';
-    iframe.allow = 'autoplay; encrypted-media; fullscreen';
-    iframe.allowFullscreen = true;
-    btn.replaceChildren(iframe);
+    const YT = await loadApi();
+    if (!btn.dataset.playing) return; // stopped while the API was loading
+    const slot = document.createElement('div');
+    btn.replaceChildren(slot);
+    const player: YTPlayer = new YT.Player(slot, {
+      host: 'https://www.youtube-nocookie.com',
+      videoId: btn.dataset.id,
+      playerVars: { autoplay: 1, rel: 0, playsinline: 1 },
+      events: {
+        onReady: () => {
+          player.getIframe().title = btn.dataset.title ?? '';
+          player.playVideo();
+          setTimeout(() => {
+            const state = player.getPlayerState();
+            if (state === -1 || state === 5) { player.mute(); player.playVideo(); }
+          }, 800);
+        },
+      },
+    });
+    players.set(btn, player);
   });
   // Stops any playing video inside `root` by putting its poster back (used by tabs and the gallery viewer).
-  (window as any).stopVideos = (root: ParentNode) => root.querySelectorAll<HTMLElement>('.yt-lite .frame').forEach((f) => {
-    if (f.querySelector('iframe') && f.dataset.poster) f.innerHTML = f.dataset.poster;
+  w.stopVideos = (root: ParentNode) => root.querySelectorAll<HTMLElement>('.yt-lite .frame').forEach((f) => {
+    if (!f.dataset.playing) return;
+    players.get(f)?.destroy();
+    players.delete(f);
+    delete f.dataset.playing;
+    if (f.dataset.poster) f.innerHTML = f.dataset.poster;
   });
 </script>

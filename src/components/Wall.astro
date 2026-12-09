@@ -3,10 +3,9 @@ import Dot from './Dot.astro';
 import { Image } from 'astro:assets';
 import { type Lang, type Project, useT, url, clientName, byNewest } from '../i18n';
 import { AREAS, AREA_KEYS, areasOf } from '../data/taxonomy';
-import { WORLD_PROJECTS } from '../data/worlds';
 
-// variant "home": a short selection (first HOME_COUNT in Featured order, minus the projects already shown in
-// the "Qué hacemos" cards) with a link to the full list.
+// variant "home": a short selection (first HOME_COUNT in Featured order, picked in the local admin panel) with a
+// link to the full list. The "Qué hacemos" projects can be picked too: those cards only borrow their video.
 // variant "full": every project, newest first, with area tabs (Todos / Videojuegos / Animación / Arte; an area with no
 // projects gets no tab), kept in the URL (?area=games) so links can be shared. No search or sort: few people use
 // them on a list this size.
@@ -14,7 +13,7 @@ interface Props { lang: Lang; projects: Project[]; variant?: 'home' | 'full' }
 const { lang, variant = 'full' } = Astro.props;
 const HOME_COUNT = 6;
 const projects = variant === 'home'
-  ? Astro.props.projects.filter((p) => !WORLD_PROJECTS.includes(p.id)).slice(0, HOME_COUNT)
+  ? Astro.props.projects.slice(0, HOME_COUNT)
   : Astro.props.projects;
 const full = variant === 'full';
 // The projects page is sorted by year, newest first (ties keep the Featured order).

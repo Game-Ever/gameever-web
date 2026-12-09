@@ -13,14 +13,17 @@ interface Props {
   image?: string;
   variant?: 'home' | 'page' | 'project';
   jsonLd?: Record<string, unknown>;
+  /** A page that exists in one language only, outside /en/ and /es/ (the legal pages): `path` is then the full
+   *  path, with no hreflang links and no language switch. */
+  single?: boolean;
 }
 
-const { lang, path, title, description, image, variant = 'home', jsonLd } = Astro.props;
+const { lang, path, title, description, image, variant = 'home', jsonLd, single = false } = Astro.props;
 const t = useT(lang);
 const pageTitle = title ? `${title} — Game Ever` : t('meta.title');
 const pageDescription = description ?? t('meta.description');
 const site = Astro.site!;
-const pathFor = (l: Lang) => new URL(url(l, path), site).href;
+const pathFor = (l: Lang) => new URL(single ? withBase(path) : url(l, path), site).href;
 const ogImage = image ?? 'https://i.ytimg.com/vi/qyPSBhVrY08/maxresdefault.jpg';
 const org = {
   '@context': 'https://schema.org',
@@ -43,8 +46,8 @@ const org = {
   <title>{pageTitle}</title>
   <meta name="description" content={pageDescription} />
   <link rel="canonical" href={pathFor(lang)} />
-  {LANGS.map((l) => <link rel="alternate" hreflang={l} href={pathFor(l)} />)}
-  <link rel="alternate" hreflang="x-default" href={pathFor('en')} />
+  {!single && LANGS.map((l) => <link rel="alternate" hreflang={l} href={pathFor(l)} />)}
+  {!single && <link rel="alternate" hreflang="x-default" href={pathFor('en')} />}
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Game Ever" />
   <meta property="og:title" content={pageTitle} />
@@ -63,7 +66,7 @@ const org = {
   {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 </head>
 <body>
-  <Header lang={lang} path={path} variant={variant} />
+  <Header lang={lang} path={path} variant={variant} single={single} />
   <slot />
 </body>
 </html>
