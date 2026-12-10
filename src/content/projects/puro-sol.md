@@ -1,6 +1,7 @@
 ---
 title: "Puro Sol"
 client: "Puro Sol"
+clientUrl: "https://purosol.com.py/"
 year: 2026
 years: "2015–2026"
 services:

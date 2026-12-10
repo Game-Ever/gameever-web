@@ -38,3 +38,7 @@ Todos con el año en la descripción. 5QB4gjLwA-s venía repetido en la lista.
 
 ## Créditos
 Los créditos de la web llegan hasta 2022 (de la web vieja). Faltan los de 2023, 2024 y 2025.
+
+## Marca
+- Sitio oficial: https://purosol.com.py/ (en la web: `clientUrl`, desde el 9/12/2026).
+- Logo con transparencia: https://purosol.com.py/assets/purosol-ngrfmV7q.webp (en la web: logo de clientes, `src/assets/clients/puro-sol.png`).
