@@ -3,15 +3,15 @@ import Dot from './Dot.astro';
 import { Image } from 'astro:assets';
 import { type Lang, type Project, useT, url, clientName, byNewest } from '../i18n';
 import { AREAS, AREA_KEYS, areasOf } from '../data/taxonomy';
+import { HOME_COUNT } from '../data/home';
 
-// variant "home": a short selection (first HOME_COUNT in Featured order, picked in the local admin panel) with a
-// link to the full list. The "Qué hacemos" projects can be picked too: those cards only borrow their video.
+// variant "home": a short selection (first HOME_COUNT in Featured order, both picked in /vault/) with a link to the
+// full list. The "Qué hacemos" projects can be picked too: those cards only borrow their video.
 // variant "full": every project, newest first, with area tabs (Todos / Videojuegos / Animación / Arte; an area with no
 // projects gets no tab), kept in the URL (?area=games) so links can be shared. No search or sort: few people use
 // them on a list this size.
 interface Props { lang: Lang; projects: Project[]; variant?: 'home' | 'full' }
 const { lang, variant = 'full' } = Astro.props;
-const HOME_COUNT = 6;
 const projects = variant === 'home'
   ? Astro.props.projects.slice(0, HOME_COUNT)
   : Astro.props.projects;
@@ -26,13 +26,13 @@ const tabs = [
   { key: '', label: t('work.allAreas'), n: projects.length },
   ...AREA_KEYS.map((k) => ({ key: k, label: AREAS[k][lang], n: projects.filter((p) => areaOf.get(p.id)!.includes(k)).length })).filter((tab) => tab.n > 0),
 ];
-const i18n = { count: t('work.count'), showing: t('work.showing') };
+const i18n = { count: t('work.count'), showing: t('work.showing'), selTitle: t('work.selTitle') };
 ---
 <section class:list={['work', { home: !full }]} id="work" data-i18n={JSON.stringify(i18n)}>
   <div class="wrap">
     <span class="mono kicker">{t('work.label')}</span>
     <div class="work-head">
-      <Heading class="wide"><Dot text={full ? t('work.allTitle') : t('work.title')} /></Heading>
+      <Heading class="wide work-title"><Dot text={full ? t('work.allTitle') : t('work.title')} /></Heading>
       {full && <div class="aside on-pink"><p class="lines">{t('work.lines').map((line) => <span>{line}</span>)}</p></div>}
     </div>
 
@@ -65,7 +65,8 @@ const i18n = { count: t('work.count'), showing: t('work.showing') };
         </a>
       ))}
     </div>
-    {!full && <a class="all" href={url(lang, 'work')}>{t('work.all')} <span aria-hidden="true">→</span></a>}
+    {/* On the home always; on the projects page only for a client selection (?sel=), shown by the script. */}
+    <a class="all" href={url(lang, 'work')} hidden={full}>{t('work.all')} <span aria-hidden="true">→</span></a>
   </div>
 </section>
 
@@ -109,6 +110,7 @@ const i18n = { count: t('work.count'), showing: t('work.showing') };
   .card:focus-visible h3 { color: var(--pink); }
   .all { display: inline-flex; gap: 12px; align-items: center; font-weight: 800; font-stretch: 125%; text-transform: uppercase; font-size: 15px; border: 2px solid var(--fg); padding: 16px 24px; transition: background 0.2s, color 0.2s; }
   .all:hover { background: var(--fg); color: var(--bg); }
+  .all[hidden], .toolbar[hidden] { display: none; }
 
   @media (max-width: 1000px) {
     .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }
@@ -151,12 +153,45 @@ const i18n = { count: t('work.count'), showing: t('work.showing') };
       if (writeUrl) history.replaceState(null, '', `${location.pathname}${area ? `?area=${area}` : ''}${location.hash}`);
     }
 
-    // Restore from a shared link (?area=games). Unknown areas (or old ?q= and ?sort= links) show everything.
-    const asked = new URLSearchParams(location.search).get('area') ?? '';
-    // Old links to the co-production tab now open Arte, where that work lives.
-    const wanted = asked === 'coproduction' ? 'art' : asked;
-    area = AREAS.includes(wanted) ? wanted : '';
-    render(false);
-    tabs.forEach((b) => b.addEventListener('click', () => { area = b.dataset.area!; render(); }));
+    const params = new URLSearchParams(location.search);
+    // A client selection made in /vault/ (?sel=slug,slug,…&t=Title): only those projects, in that order, under that
+    // title (or "Proyectos seleccionados"), without tabs. Project pages then browse only the selection.
+    const byId = new Map(cards.map((c) => [c.pathname.replace(/\/$/, '').split('/').pop()!, c]));
+    const sel = (params.get('sel') ?? '').split(',').map((s) => s.trim()).filter((s) => byId.has(s));
+    if (sel.length) {
+      const wall = root.querySelector('.wall')!;
+      const query = `?${params.toString().replace(/%2C/g, ',')}`;
+      cards.forEach((c) => (c.hidden = true));
+      sel.forEach((id, i) => {
+        const c = byId.get(id)!;
+        c.hidden = false;
+        c.style.animationDelay = `${Math.min(i, 8) * 50}ms`;
+        c.search = query;
+        wall.append(c);
+      });
+      root.querySelector<HTMLElement>('.toolbar')!.hidden = true;
+      const title = (params.get('t') ?? '').trim().slice(0, 80) || i18n.selTitle;
+      const heading = root.querySelector<HTMLElement>('.work-title')!;
+      const m = /^([\s\S]*?)([.!?])?$/.exec(title)!;
+      heading.textContent = m[1];
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.textContent = m[2] ?? '.';
+      heading.append(dot);
+      document.title = `${m[1]} — Game Ever`;
+      countEl.textContent = i18n.count.replace('{n}', sel.length);
+      root.querySelector<HTMLElement>('.all')!.hidden = false;
+      // The language switch keeps the selection.
+      const lang = document.querySelector<HTMLAnchorElement>('a.lang');
+      if (lang) lang.search = query;
+    } else {
+      // Restore from a shared link (?area=games). Unknown areas (or old ?q= and ?sort= links) show everything.
+      const asked = params.get('area') ?? '';
+      // Old links to the co-production tab now open Arte, where that work lives.
+      const wanted = asked === 'coproduction' ? 'art' : asked;
+      area = AREAS.includes(wanted) ? wanted : '';
+      render(false);
+      tabs.forEach((b) => b.addEventListener('click', () => { area = b.dataset.area!; render(); }));
+    }
   }
 </script>

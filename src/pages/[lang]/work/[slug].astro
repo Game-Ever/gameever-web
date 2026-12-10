@@ -783,19 +783,27 @@ const jsonLd = {
   // Browse within the area the visitor came from (?area=games from the projects page): previous / next only pass
   // through that area, keep it in their links, and the back link returns to the filtered list. Without it (or if the
   // script fails) the links built at build time browse every project.
+  // A client selection from /vault/ (?sel=slug,slug,…&t=Title) works the same way: previous / next only go through
+  // the selection, in its order, and the back link returns to it.
   const nav = document.querySelector<HTMLElement>('.pn');
-  const area = new URLSearchParams(location.search).get('area');
-  if (nav && area) {
+  const params = new URLSearchParams(location.search);
+  const area = params.get('area');
+  const sel = (params.get('sel') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (nav && (area || sel.length)) {
     type Item = { id: string; title: string; href: string; areas: string[]; src: string; src2: string };
     const data = JSON.parse(nav.querySelector('.pn-data')!.textContent!) as { current: string; items: Item[] };
-    const list = data.items.filter((p) => p.areas.includes(area));
+    const byId = new Map(data.items.map((p) => [p.id, p]));
+    const list = sel.length ? sel.map((id) => byId.get(id)!).filter(Boolean) : data.items.filter((p) => p.areas.includes(area!));
+    const query = sel.length ? `?${params.toString().replace(/%2C/g, ',')}` : `?area=${area}`;
     const i = list.findIndex((p) => p.id === data.current);
     if (i >= 0) {
       const back = document.querySelector<HTMLAnchorElement>('a.back');
-      if (back) back.search = `?area=${area}`;
+      if (back) back.search = query;
+      const lang = document.querySelector<HTMLAnchorElement>('a.lang');
+      if (lang && sel.length) lang.search = query;
       if (list.length < 2) nav.hidden = true;
       const set = (a: HTMLAnchorElement, p: Item, label: string) => {
-        a.href = `${p.href}?area=${area}`;
+        a.href = `${p.href}${query}`;
         a.title = p.title;
         a.setAttribute('aria-label', `${label}: ${p.title}`);
         const img = a.querySelector('img')!;
