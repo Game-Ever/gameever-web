@@ -31,10 +31,11 @@ const kicker = [services[0], d.client === ORIGINAL_IP ? null : d.client].filter(
 // Featured videos: big, in a dark band, one under the other. With `highlights` each has a title and a short text;
 // otherwise the first `videos` are featured and the rest go in a two-column grid under them: one big when the
 // count is odd (1, 1+2, 1+4), two when it is even (2, 2+2), so the grid never ends with a gap.
-// Projects with `entries` (albums, series) show their clips block instead.
+// Projects with `entries` (albums, series) show their clips block instead; they can still set `highlights` to play
+// one clip big (e.g. the newest spot), and that clip leaves the clips block.
 const autoVideos = d.entries.length || d.highlights.length ? [] : d.videos;
 const bigCount = autoVideos.length % 2 ? 1 : 2;
-const highlights = d.entries.length ? [] : d.highlights.length ? d.highlights : autoVideos.slice(0, bigCount).map((id) => ({ id, title: undefined, text: undefined }));
+const highlights = d.highlights.length ? d.highlights : autoVideos.slice(0, bigCount).map((id) => ({ id, title: undefined, text: undefined }));
 // With `highlights`, the project's other `videos` go in the grid under them.
 const moreVideos = d.entries.length ? [] : d.highlights.length ? d.videos.filter((id) => !d.highlights.some((h) => h.id === id)) : autoVideos.slice(bigCount);
 // Prefer a landscape screenshot behind the title; fall back to the square key art.
@@ -54,9 +55,10 @@ const compact = (n: number) => {
   return `${v.toLocaleString(lang === 'es' ? 'es-AR' : 'en-US', { maximumFractionDigits: v < 10 ? 1 : 0 })}${unit}`;
 };
 // Series shown as tabs (one unnamed series when the project has no `entryGroups`).
+const shownEntries = d.entries.filter((e) => !d.highlights.some((h) => h.id === e.videos[0]));
 const groups = d.entryGroups.length
-  ? d.entryGroups.map((g) => ({ key: g.key, title: tr(g.title, lang), entries: d.entries.filter((e) => e.group === g.key) }))
-  : [{ key: 'all', title: '', entries: d.entries }];
+  ? d.entryGroups.map((g) => ({ key: g.key, title: tr(g.title, lang), entries: shownEntries.filter((e) => e.group === g.key) }))
+  : [{ key: 'all', title: '', entries: shownEntries }];
 // Gallery: landscape images go in the 16:9 viewer (each with a small copy for the strip, also used blurred behind
 // images that are not 16:9). Vertical ones (phone screenshots) are shown side by side instead.
 const gallery = await Promise.all(d.gallery.map(async (src) => ({
@@ -88,7 +90,7 @@ const layoutOf = (entries: Entry[]) => {
   const sorted = [...entries].sort((a, b) => (b.views ?? 0) - (a.views ?? 0));
   const rest = sorted.slice(3);
   const years = [...new Set(entries.map((e) => e.year))].sort((a, b) => b.localeCompare(a));
-  const byYear = years.length > 1 ? years.map((y) => ({ year: y, entries: rest.filter((e) => e.year === y) })).filter((g) => g.entries.length) : null;
+  const byYear = d.entriesByYear && years.length > 1 ? years.map((y) => ({ year: y, entries: rest.filter((e) => e.year === y) })).filter((g) => g.entries.length) : null;
   // Years shown before "Ver los N": the newest ones, until at least 6 clips are in view.
   let open = 0;
   for (let n = 0; byYear && open < byYear.length && n < 6; open++) n += byYear[open].entries.length;
@@ -277,7 +279,7 @@ const jsonLd = {
                 )) : L.rest.length > 0 && (
                   <div class="entries rest">
                     {L.rest.map((e, j) => (
-                  <article class:list={{ more: j >= SHOWN - 3 }}>
+                  <article class:list={{ more: d.entriesByYear && j >= SHOWN - 3 }}>
                     {e.videos[0]
                       ? <YouTube id={e.videos[0]} title={tr(e.title, lang)} playLabel={t('project.play')} watchLabel={t('project.watch')} sizes="(max-width: 900px) 100vw, 33vw" />
                       : <div class="novideo" />}
@@ -287,7 +289,7 @@ const jsonLd = {
                     ))}
                   </div>
                 )}
-                {(L.byYear ? L.byYear.length > L.open : L.rest.length > SHOWN - 3) && (
+                {(L.byYear ? L.byYear.length > L.open : d.entriesByYear && L.rest.length > SHOWN - 3) && (
                   <button class="show-all mono" data-all={t('project.showAll', { n: g.entries.length })} data-less={t('project.showLess')}>{t('project.showAll', { n: g.entries.length })}</button>
                 )}
               </>) : (<>

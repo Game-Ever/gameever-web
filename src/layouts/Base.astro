@@ -64,9 +64,57 @@ const org = {
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <script type="application/ld+json" set:html={JSON.stringify(org)} />
   {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  {/* Language switch: only that navigation gets the soft cross-fade (global.css @view-transition); every other one skips it. */}
+  <script is:inline>
+    (() => {
+      const fresh = () => { try { const d = JSON.parse(sessionStorage.getItem('lang-switch') || 'null'); return !!d && Date.now() - d.t < 5000; } catch { return false; } };
+      const gate = (e) => { const vt = e.viewTransition; if (!vt || fresh()) return; [vt.ready, vt.updateCallbackDone, vt.finished].forEach((p) => p && p.catch(() => {})); vt.skipTransition(); };
+      addEventListener('pageswap', gate);
+      addEventListener('pagereveal', (e) => { const vt = e.viewTransition; if (vt) [vt.ready, vt.updateCallbackDone, vt.finished].forEach((p) => p && p.catch(() => {})); });
+    })();
+  </script>
 </head>
 <body>
   <Header lang={lang} path={path} variant={variant} single={single} />
   <slot />
+  {/* Language switch: the other language opens at the same place. Both pages have the same blocks in the same
+      order, so the block at the top of the screen is saved by its position in that list (and how far into it),
+      and found again on the new page; if the lists differ, the same share of the page is used. */}
+  <script is:inline>
+    (() => {
+      const KEY = 'lang-switch';
+      const LINE = 90; // just under the fixed header
+      const blocks = () => [...document.querySelectorAll('section,article,h1,h2,h3,p,li,figure,img,iframe')].filter((el) => !el.closest('.site-header') && el.getClientRects().length);
+      const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest || !e.target.closest('a.lang') || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        const d = { t: Date.now(), y: scrollY };
+        if (scrollY > 10) {
+          const list = blocks();
+          let best = -1, bestTop = -Infinity;
+          list.forEach((el, i) => { const r = el.getBoundingClientRect(); if (r.top <= LINE && r.bottom > LINE && r.top > bestTop) { best = i; bestTop = r.top; } });
+          if (best < 0) best = list.findIndex((el) => el.getBoundingClientRect().top > LINE);
+          if (best >= 0) { const r = list[best].getBoundingClientRect(); Object.assign(d, { i: best, n: list.length, k: r.height ? (LINE - r.top) / r.height : 0, gap: LINE - r.top }); }
+          d.f = maxScroll() > 0 ? scrollY / maxScroll() : 0;
+        }
+        sessionStorage.setItem(KEY, JSON.stringify(d));
+      });
+      let d = null;
+      try { d = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch {}
+      if (!d || Date.now() - d.t > 5000 || !d.y || d.y <= 10) return;
+      const place = () => {
+        const list = blocks();
+        const el = d.n === list.length ? list[d.i] : null;
+        if (el) {
+          const r = el.getBoundingClientRect();
+          const into = d.k >= 0 && d.k <= 1 ? d.k * r.height : d.gap;
+          scrollTo({ top: scrollY + r.top + into - LINE, behavior: 'instant' });
+        } else if (d.f != null) scrollTo({ top: d.f * maxScroll(), behavior: 'instant' });
+      };
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      place();
+      addEventListener('load', () => { place(); sessionStorage.removeItem(KEY); }, { once: true });
+    })();
+  </script>
 </body>
 </html>

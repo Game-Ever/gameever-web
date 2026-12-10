@@ -6,6 +6,12 @@ import { Image } from 'astro:assets';
 import { type Lang, type Project, useT, url } from '../i18n';
 import LoopVideo from './LoopVideo.astro';
 import { WORLDS } from '../data/worlds';
+// Studio art per card (cyan games, pink animation): dark at rest, bright on hover, in place of the video loop.
+import gamesRest from '../assets/worlds/games-dark.jpg';
+import gamesHover from '../assets/worlds/games-light.jpg';
+import animRest from '../assets/worlds/animation-dark.jpg';
+import animHover from '../assets/worlds/animation-light.jpg';
+const ART = { games: { rest: gamesRest, hover: gamesHover }, animation: { rest: animRest, hover: animHover } };
 
 interface Props { lang: Lang; projects: Project[] }
 const { lang, projects } = Astro.props;
@@ -14,8 +20,8 @@ const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
 const landscape = (id: string) => byId[id].data.gallery.find((g) => g.width > g.height * 1.2) ?? byId[id].data.cover;
 const groups = t('services.groups');
 const cards = [
-  { title: t('worlds.games'), cta: t('worlds.gamesCta'), area: groups[0].area, world: WORLDS.games },
-  { title: t('worlds.anim'), cta: t('worlds.animCta'), area: groups[1].area, world: WORLDS.animation },
+  { title: t('worlds.games'), cta: t('worlds.gamesCta'), area: groups[0].area, world: WORLDS.games, art: ART.games },
+  { title: t('worlds.anim'), cta: t('worlds.animCta'), area: groups[1].area, world: WORLDS.animation, art: ART.animation },
 ].map((c) => ({ ...c, img: landscape(c.world.project), source: byId[c.world.project].data.title }));
 ---
 <section class="worlds" id="what-we-do">
@@ -31,10 +37,19 @@ const cards = [
       {cards.map((c) => (
         <a class:list={['card', `area-${c.area}`]} href={`${url(lang, "work")}?area=${c.area}`}>
           <span class="media" aria-hidden="true">
-            <Image src={c.img} alt="" widths={[600, 900, 1300]} sizes="(max-width: 900px) 100vw, 50vw" />
-            <LoopVideo id={c.world.video} start={c.world.start} end={c.world.end} class:list={['yt', { portrait: c.world.portrait }]} style={`--focus: ${c.world.focus ?? 50}%`} />
+            {c.art ? (
+              <>
+                <Image class="art rest" src={c.art.rest} alt="" widths={[600, 900, 1300]} sizes="(max-width: 900px) 100vw, 50vw" />
+                <Image class="art hover" src={c.art.hover} alt="" widths={[600, 900, 1300]} sizes="(max-width: 900px) 100vw, 50vw" />
+              </>
+            ) : (
+              <>
+                <Image src={c.img} alt="" widths={[600, 900, 1300]} sizes="(max-width: 900px) 100vw, 50vw" />
+                <LoopVideo id={c.world.video} start={c.world.start} end={c.world.end} class:list={['yt', { portrait: c.world.portrait }]} style={`--focus: ${c.world.focus ?? 50}%`} />
+              </>
+            )}
           </span>
-          <span class="source mono">{c.source}</span>
+          {!c.art && <span class="source mono">{c.source}</span>}
           <span class="title wide">{c.title}</span>
           <span class="cta mono">{c.cta} <span class="arrow">→</span></span>
         </a>
@@ -69,6 +84,13 @@ const cards = [
   .cta { position: absolute; left: 28px; bottom: 26px; color: var(--fg); }
   .cta .arrow { color: var(--area); }
   .card:hover .media { transform: scale(1.05); }
+  /* Studio art: the bright version fades in over the dark one on hover (and on keyboard focus). */
+  .media img.art { object-position: 50% 50%; }
+  .media img.hover { opacity: 0; transition: opacity 0.45s ease; }
+  .card:hover .media img.hover, .card:focus-visible .media img.hover { opacity: 1; }
+  /* Over the bright art the area-colored title would vanish: it stays white, with a soft shadow. */
+  .card:has(.art) .title, .card:has(.art) .cta { text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55); }
+  .card:has(.art):hover .title { color: #fff; }
   .card:hover .title { color: var(--area); }
   @media (max-width: 900px) {
     .head, .cards { grid-template-columns: 1fr; gap: 28px; }

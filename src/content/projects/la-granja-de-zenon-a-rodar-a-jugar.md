@@ -12,9 +12,10 @@ platforms:
 genre:
   en: "Kids learning"
   es: "Aprendizaje infantil"
-# TEMPORARY cover: cropped from the official YouTube thumbnail of "Vamos a recorrer el mundo con Bartolito"; replace with a clean render.
-cover: "../../assets/projects/la-granja-de-zenon-a-rodar-a-jugar/cover.jpg"
-heroImage: "../../assets/projects/la-granja-de-zenon-a-rodar-a-jugar/hero.jpg"
+cover: "../../assets/projects/la-granja-de-zenon-a-rodar-a-jugar/cover-lobo.jpg"
+# The clips after the top three in one grid, three per row, all showing (no year headings, no "Ver los N").
+entriesByYear: false
+heroImage: "../../assets/projects/la-granja-de-zenon-a-rodar-a-jugar/hero-lavadero.jpg"
 summary:
   en: "15 play-along videos with the cars of La Granja de Zenón: A Rodar, for El Reino a Jugar."
   es: "15 videos para jugar y aprender con los autos de La Granja de Zenón: A Rodar, para El Reino a Jugar."

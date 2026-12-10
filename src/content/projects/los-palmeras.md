@@ -10,7 +10,7 @@ platforms:
 genre:
   en: "Kids music"
   es: "Música infantil"
-cover: "../../assets/projects/los-palmeras/cover.jpg"
+cover: "../../assets/projects/los-palmeras/cover-cacho-marcos.jpg"
 summary:
   en: "Kids’ classics with a cumbia beat, in 3D."
   es: "Los clásicos infantiles, a ritmo de cumbia y en 3D."
@@ -23,15 +23,13 @@ role:
 # Featured videos (title and text on the page); the full list stays in `videos`.
 highlights:
   - id: "_YzNxadXb5A"
-    title: { en: "On El Reino Infantil", es: "En El Reino Infantil" }
+    title: { en: "The compilation", es: "El compilado" }
     text: { en: "Cacho Deicas and Marcos Camino, in 3D, present the compilation of classics.", es: "Cacho Deicas y Marcos Camino, en 3D, presentan el compilado de clásicos." }
-  - id: "Cmrzxt6ybos"
-    title: { en: "On Los Palmeras’ channel", es: "En el canal de Los Palmeras" }
-    text: { en: "The same compilation, on the band’s channel.", es: "El mismo compilado, en el canal de la banda." }
 videos:
   - "_YzNxadXb5A"
-  - "Cmrzxt6ybos"
-heroImage: "../../assets/projects/los-palmeras/hero.jpg"
+# The same compilation on the band's channel, taken off the page (the user's choice, 2026-12-10: it is the same video):
+#   - "Cmrzxt6ybos"
+heroImage: "../../assets/projects/los-palmeras/hero-escenario.jpg"
 facts:
   - label: { en: "Channels", es: "Canales" }
     value: "El Reino Infantil · Los Palmeras"

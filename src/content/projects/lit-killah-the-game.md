@@ -11,7 +11,7 @@ platforms:
 genre:
   en: "Rhythm & music"
   es: "Ritmo y música"
-featured: 1
+featured: 2
 cover: "../../assets/projects/lit-killah-the-game/cover.png"
 summary:
   en: "Free rhythm game for iOS and Android, co-produced with Warner Music Argentina. 5M+ downloads."

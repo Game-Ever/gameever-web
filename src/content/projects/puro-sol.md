@@ -13,7 +13,7 @@ genre:
   en: "Advertising"
   es: "Publicidad"
 featured: 6
-cover: "../../assets/projects/puro-sol/cover.jpg"
+cover: "../../assets/projects/puro-sol/cover-piratas.jpg"
 summary:
   en: "Twelve years of 3D animated campaigns for PuroSol, in Paraguay."
   es: "Doce años de campañas animadas en 3D para PuroSol, en Paraguay."
@@ -26,7 +26,7 @@ role:
 # One spot per card, by year (entriesLayout "years"). All from the Game Ever channel (better thumbnails; the
 # description says the year we made it); years checked against PuroSol Paraguay's own uploads, see resources/puro-sol.md.
 entries:
-  - { title: "Piratas", year: "2026", views: 0, videos: ["Tn_5olV_HQg"] }
+  - { title: "Tesoro galáctico", year: "2026", views: 0, videos: ["Tn_5olV_HQg"] }
   - { title: "Detectives", year: "2025", views: 1487, videos: ["Ya3qoKbh-B4"] }
   - { title: "Dino Aventuras", year: "2025", views: 901, videos: ["i4xJviEdd2w"] }
   - { title: "Vuelta al cole", year: "2024", views: 789, videos: ["KVgyUelT4bM"] }
@@ -46,7 +46,12 @@ entries:
   - { title: "Buscatesoros", year: "2016", views: 3233, videos: ["xasqUO8bY6w"] }
   - { title: "Autitos", year: "2016", views: 3429, videos: ["xXbhUQ2WMqQ"] }
   - { title: "Vuelta al cole", year: "2015", views: 4212, videos: ["X7-uH065Big"] }
-heroImage: "../../assets/projects/puro-sol/hero.jpg"
+heroImage: "../../assets/projects/puro-sol/hero-puro-amigos.jpg"
+# The newest spot plays big over the list of spots (and leaves the list).
+highlights:
+  - id: "Tn_5olV_HQg"
+    title: { en: "Galactic Treasure", es: "Tesoro galáctico" }
+    text: { en: "“Piratas”: the Puro Amigos go after the galactic treasure of the Secret Codes.", es: "«Piratas»: los Puro Amigos van tras el tesoro galáctico de los Códigos Secretos." }
 # "Detrás de escena": process videos.
 process:
   - title: { en: "The “Detectives” animatic", es: "El animatic de «Detectives»" }
@@ -55,8 +60,9 @@ process:
   - title: { en: "The “Mochilas” animatic", es: "El animatic de «Mochilas»" }
     text: { en: "The 2017 spot in animated storyboard: timing, shots and gags set before the final animation.", es: "El spot de 2017 en storyboard animado: tiempos, planos y gags definidos antes de la animación final." }
     video: "5lc-82FPTTk"
-press:
-  - { outlet: "Infonegocios Paraguay", title: "Buscatesoros de PuroSol", year: "2016", url: "https://infonegocios.com.py/infopublicidad/buscatesoros-de-purosol" }
+# "En los medios" hidden for now (the user's choice, 2026-12-10): uncomment to show it again.
+# press:
+#   - { outlet: "Infonegocios Paraguay", title: "Buscatesoros de PuroSol", year: "2016", url: "https://infonegocios.com.py/infopublicidad/buscatesoros-de-purosol" }
 # Figures checked on YouTube / public sources in November 2026.
 stats:
   - value: "20"
@@ -66,8 +72,8 @@ stats:
   - value: "6"
     label: { en: "Puro Amigos", es: "Puro Amigos" }
 entriesTitle:
-  en: "The spots"
-  es: "Los spots"
+  en: "Earlier spots"
+  es: "Spots anteriores"
 # Spots by year, newest first (no most-viewed block, no views): views are not the point for ad campaigns.
 entriesLayout: "years"
 # Credits converted from the old site's text (client and agency left out).
