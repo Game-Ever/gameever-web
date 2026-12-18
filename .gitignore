@@ -14,5 +14,5 @@ shots/
 mockups/
 downloads/
 
-# Studio working files (thumbnails, PSD templates): kept on disk, never committed
+# Studio raw material (covers, thumbnails, logos, templates, YouTube art, project originals): kept on disk, never committed or deployed
 material/

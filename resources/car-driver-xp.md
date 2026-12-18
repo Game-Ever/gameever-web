@@ -30,7 +30,7 @@ No van en los créditos de la web (regla: sin cliente ni agencia); quedan acá c
 - **En la web:** Car Driver XP | Official Gameplay | Game Ever (nuestro canal): https://youtu.be/Ckqyzm4VlSI
 - Michelin - CarDriverXP (canal DossierNet), gameplay: https://www.youtube.com/watch?v=g-Of0iykr-I
 - Mismo video, canal TotalMedios (se ve peor): https://www.youtube.com/watch?v=0YAoKWdFjHM
-- Original del video del caso (LatinSpots, ya subido a nuestro canal), MP4 de 51 MB, 1280×720, 3:24, descargado en downloads/car-driver-xp/ (fuera de git), explica la campaña con datos de agencia y cliente. Para usarlo en la web hay que subirlo al canal de YouTube de Game Ever: https://static.latinspots.com/comerciales/CASOMICHELIN_Almacen.mp4 · página: https://www.latinspots.com/pieza/comercial/car-driver-xp/38071
+- Original del video del caso (LatinSpots, ya subido a nuestro canal), MP4 de 51 MB, 1280×720, 3:24, descargado en material/proyectos/car-driver-xp/ (fuera de git), explica la campaña con datos de agencia y cliente. Para usarlo en la web hay que subirlo al canal de YouTube de Game Ever: https://static.latinspots.com/comerciales/CASOMICHELIN_Almacen.mp4 · página: https://www.latinspots.com/pieza/comercial/car-driver-xp/38071
 - 2020: CarDriverXP Michelin (canal OHLANDA Marcas): https://www.youtube.com/watch?v=iZLZ6wUNz9E
 - CarDriverXP by Michelin (canal Totobarion), grabado desde un celular: https://www.youtube.com/watch?v=QB4BMYfW05A
 - MICHELIN - Tu seguridad es nuestra prioridad (canal Neumáticos Debona), largo, nombra al juego; falta escucharlo: https://www.youtube.com/watch?v=94Sr71yVZgo
@@ -53,7 +53,7 @@ Casi todas repiten el mismo comunicado de prensa de Michelin.
 
 ## Imágenes
 
-En la web (galería): gallery-01.png … gallery-05.png, las cinco escenas preparadas por el estudio (ruta, ciudad, salud, neumáticos, cansancio), 1672×941. Originales en downloads/car-driver-xp/cdxp_img_01…05.png.
+En la web (galería): gallery-01.png … gallery-05.png, las cinco escenas preparadas por el estudio (ruta, ciudad, salud, neumáticos, cansancio), 1672×941. Originales en material/proyectos/car-driver-xp/cdxp_img_01…05.png.
 
 Encontradas en las notas:
 

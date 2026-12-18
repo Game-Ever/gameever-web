@@ -1,3 +1,8 @@
+/* Fonts served from our own hosting (public/fonts/, latin subset of the Google Fonts files): Archivo is variable in
+   width and weight, JetBrains Mono in weight. Base.astro preloads Archivo, the one the first screen needs. */
+@font-face { font-family: 'Archivo'; font-style: normal; font-weight: 300 900; font-stretch: 62% 125%; font-display: swap; src: url('/fonts/archivo-latin.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400 500; font-display: swap; src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2'); }
+
 /* Design tokens — direction "D · Showcase" */
 :root {
   --bg: #0d0d0f;

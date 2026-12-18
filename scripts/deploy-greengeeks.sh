@@ -39,4 +39,4 @@ echo "== Check"
 for u in https://gameeverstudio.com/es/ https://gameeverstudio.com/en/work/; do
   printf '%s %s\n' "$(curl -s -o /dev/null -w '%{http_code}' "$u")" "$u"
 done
-curl -s https://gameeverstudio.com/es/ | grep -o 'Versión [0-9.]*' | head -1
+curl -s https://gameeverstudio.com/es/ | grep -o 'data-version="[0-9.]*"' | head -1

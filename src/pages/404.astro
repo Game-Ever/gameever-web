@@ -1,39 +1,65 @@
 ---
-// Page not found (served by the hosting for any missing address: ErrorDocument in .htaccess). Bilingual, since the
-// visitor may come from either language; English first, like the rest of the site.
+// Page not found (served by the hosting for any missing address: ErrorDocument in .htaccess). One page in both
+// languages: it shows Spanish when the missing address is under /es/ (or, elsewhere, when the browser is in Spanish),
+// English otherwise (also without JavaScript). Kept out of search results.
 import Base from '../layouts/Base.astro';
 import Dot from '../components/Dot.astro';
 import Legal from '../components/Legal.astro';
 import { url } from '../i18n';
 ---
-<Base lang="en" path="404.html" single title="Page not found" variant="page">
+<Base lang="en" path="404.html" single noindex title="Page not found" variant="page">
   <main class="nf">
     <div class="wrap">
-      <span class="mono kicker tag">Error 404</span>
-      <h1 class="wide"><Dot text="Page not found." /></h1>
-      <p lang="es" class="es">Página no encontrada.</p>
-      <p class="lead">The page may have moved. Our work is all here: <span lang="es">La página puede haberse movido. Todo nuestro trabajo está acá:</span></p>
-      <div class="links">
-        <a class="btn" href={url('en', 'work')}>All work</a>
-        <a class="btn" href={url('es', 'work')} lang="es">Todos los proyectos</a>
-        <a class="btn ghost" href={url('en')}>Home</a>
+      <div class="v" data-lang="en">
+        <span class="mono kicker tag">Error 404</span>
+        <h1 class="wide"><Dot text="Page not found." /></h1>
+        <p class="lead">The page may have moved. All our work is here:</p>
+        <div class="links">
+          <a class="btn" href={url('en', 'work')}>All work</a>
+          <a class="btn ghost" href={url('en')}>Home</a>
+        </div>
+      </div>
+      <div class="v" data-lang="es" lang="es" hidden>
+        <span class="mono kicker tag">Error 404</span>
+        <h1 class="wide"><Dot text="Página no encontrada." /></h1>
+        <p class="lead">La página puede haberse movido. Todo nuestro trabajo está acá:</p>
+        <div class="links">
+          <a class="btn" href={url('es', 'work')}>Todos los proyectos</a>
+          <a class="btn ghost" href={url('es')}>Inicio</a>
+        </div>
       </div>
     </div>
   </main>
-  <footer class="foot"><div class="wrap"><Legal lang="en" /></div></footer>
+  <footer class="foot"><div class="wrap" data-lang="en"><Legal lang="en" /></div><div class="wrap" data-lang="es" hidden><Legal lang="es" /></div></footer>
 </Base>
+
+<script is:inline>
+  (() => {
+    const p = location.pathname;
+    const es = /\/es(\/|$)/.test(p) || (!/\/en(\/|$)/.test(p) && /^es\b/i.test(navigator.language || ''));
+    if (!es) return;
+    document.documentElement.lang = 'es';
+    document.title = 'Página no encontrada — Game Ever';
+    document.querySelectorAll('[data-lang]').forEach((el) => { el.hidden = el.dataset.lang !== 'es'; });
+    // The header is built in English: point its links to the Spanish pages and translate the menu.
+    const words = { Work: 'Proyectos', Services: 'Servicios', Studio: 'Estudio', Contact: 'Contacto' };
+    document.querySelectorAll('.site-header a[href*="/en/"]').forEach((a) => {
+      a.href = a.getAttribute('href').replace('/en/', '/es/');
+      if (words[a.textContent.trim()]) a.textContent = words[a.textContent.trim()];
+    });
+  })();
+</script>
 
 <style>
   .nf { padding: calc(var(--header-h) + 96px) 0 120px; min-height: 70vh; }
   .tag { display: inline-block; background: var(--pink); color: #fff; padding: 4px 10px; }
   h1 { font-size: var(--title-size); line-height: 1.02; margin-top: 18px; }
-  .es { font-size: var(--subtitle-size); color: var(--mute); font-weight: 700; margin-top: 6px; }
   .lead { color: var(--fg2); font-size: var(--body-size); max-width: 60ch; margin-top: 28px; }
-  .lead span { display: block; }
   .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
   .btn { background: var(--pink); color: #fff; font-weight: 700; padding: 12px 22px; border-radius: 999px; }
   .btn:hover { background: var(--pink-d); }
   .btn.ghost { background: none; border: 2px solid var(--line2); color: var(--fg); padding: 10px 20px; }
   .btn.ghost:hover { border-color: var(--fg); }
   .foot { padding: 40px 0 20px; }
+  [hidden] { display: none !important; }
 </style>

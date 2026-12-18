@@ -1,5 +1,5 @@
 // Generates `.htaccess` for the live site on GreenGeeks (LiteSpeed, Apache rules): https and no www, the home
-// sends visitors to /en/, and every old WordPress address keeps working (src/data/redirects.ts).
+// sends visitors to their language (switch choice, else browser, else /en/), and every old WordPress address keeps working (src/data/redirects.ts).
 // It replaces the old WordPress .htaccess at the root of public_html; the other folders there (games, proposals,
 // Magic Shop's level editor) have their own rules and are not affected.
 import type { APIRoute } from 'astro';
@@ -32,7 +32,16 @@ RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L,NE]
 
-# Home and old WordPress addresses
+# Home: the language picked with the ES | EN switch (cookie "lang"), else the browser's language, else English.
+# 302, so browsers do not keep the answer.
+RewriteCond %{HTTP_COOKIE} (^|;\\s*)lang=es(;|$)
+RewriteRule ^$ /es/ [R=302,L]
+RewriteCond %{HTTP_COOKIE} (^|;\\s*)lang=en(;|$)
+RewriteRule ^$ /en/ [R=302,L]
+RewriteCond %{HTTP:Accept-Language} ^es [NC]
+RewriteRule ^$ /es/ [R=302,L]
+
+# Home (everyone else) and old WordPress addresses
 ${rules.join('\n')}
 </IfModule>
 

@@ -1,8 +1,10 @@
 ---
-// Root of the site: send visitors to the English home. On Cloudflare, `_redirects` does this
-// with a real HTTP redirect; this page covers hosts without redirects (e.g. GitHub Pages).
+// Root of the site. On the live site .htaccess answers first (language picked with the switch, else the browser's,
+// else English); this page covers hosts without those rules (GitHub Pages) with the same choice in a script, and
+// English without JavaScript.
 import { url } from '../i18n';
 const target = url('en');
+const targetEs = url('es');
 ---
 <!doctype html>
 <html lang="en">
@@ -10,6 +12,10 @@ const target = url('en');
   <meta charset="utf-8" />
   <title>Game Ever</title>
   <meta name="robots" content="noindex" />
+  <script is:inline define:vars={{ targetEs }}>
+    const c = (document.cookie.match(/(?:^|;\s*)lang=(es|en)/) || [])[1];
+    if (c === 'es' || (!c && /^es\b/i.test(navigator.language || ''))) location.replace(targetEs);
+  </script>
   <meta http-equiv="refresh" content={`0; url=${target}`} />
   <link rel="canonical" href={new URL(target, Astro.site).href} />
 </head>

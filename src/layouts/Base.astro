@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import Header from '../components/Header.astro';
-import logo from '../assets/logo-game-ever.png';
+import logo from '../assets/logo-game-ever-600.png';
 import { type Lang, LANGS, useT, url, withBase, SOCIAL } from '../i18n';
 
 interface Props {
@@ -16,15 +16,19 @@ interface Props {
   /** A page that exists in one language only, outside /en/ and /es/ (the legal pages): `path` is then the full
    *  path, with no hreflang links and no language switch. */
   single?: boolean;
+  /** Keep the page out of search results (e.g. the 404 page). */
+  noindex?: boolean;
 }
 
-const { lang, path, title, description, image, variant = 'home', jsonLd, single = false } = Astro.props;
+const { lang, path, title, description, image, variant = 'home', jsonLd, single = false, noindex = false } = Astro.props;
 const t = useT(lang);
 const pageTitle = title ? `${title} — Game Ever` : t('meta.title');
 const pageDescription = description ?? t('meta.description');
 const site = Astro.site!;
 const pathFor = (l: Lang) => new URL(single ? withBase(path) : url(l, path), site).href;
-const ogImage = image ?? 'https://i.ytimg.com/vi/qyPSBhVrY08/maxresdefault.jpg';
+// Share image: the page's own (project header) or the studio card for its language (public/og/, made by
+// scripts/og/make-og.mjs). The legal pages are English only.
+const ogImage = image ?? new URL(withBase(`og/game-ever-${single ? 'en' : lang}.jpg`), site).href;
 const org = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -53,15 +57,15 @@ const org = {
   <meta property="og:title" content={pageTitle} />
   <meta property="og:description" content={pageDescription} />
   <meta property="og:image" content={ogImage} />
+  {!image && <><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /></>}
   <meta property="og:url" content={pathFor(lang)} />
   <meta property="og:locale" content={lang === 'es' ? 'es_AR' : 'en_US'} />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#0d0d0f" />
   <link rel="icon" href={withBase("favicon.svg")} type="image/svg+xml" />
-  {import.meta.env.PUBLIC_NOINDEX === "true" && <meta name="robots" content="noindex, nofollow" />}
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="apple-touch-icon" href={withBase("apple-touch-icon.png")} />
+  {(import.meta.env.PUBLIC_NOINDEX === "true" || noindex) && <meta name="robots" content="noindex, nofollow" />}
+  <link rel="preload" href={withBase("fonts/archivo-latin.woff2")} as="font" type="font/woff2" crossorigin />
   <script type="application/ld+json" set:html={JSON.stringify(org)} />
   {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   {/* Language switch: only that navigation gets the soft cross-fade (global.css @view-transition); every other one skips it. */}
@@ -73,6 +77,10 @@ const org = {
       addEventListener('pagereveal', (e) => { const vt = e.viewTransition; if (vt) [vt.ready, vt.updateCallbackDone, vt.finished].forEach((p) => p && p.catch(() => {})); });
     })();
   </script>
+  {/* Visit counter (Cloudflare Web Analytics: no cookies, no personal data). Only on the live site: not in dev or
+      on the GitHub Pages preview. The vault has its own head, so it is not counted. */}
+  {import.meta.env.PROD && import.meta.env.PUBLIC_NOINDEX !== "true" &&
+    <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "240bccbbc8eb43ce87f456db839fc2c2"}'></script>}
 </head>
 <body>
   <Header lang={lang} path={path} variant={variant} single={single} />
@@ -87,7 +95,12 @@ const org = {
       const blocks = () => [...document.querySelectorAll('section,article,h1,h2,h3,p,li,figure,img,iframe')].filter((el) => !el.closest('.site-header') && el.getClientRects().length);
       const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
       document.addEventListener('click', (e) => {
-        if (!e.target.closest || !e.target.closest('a.lang') || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        const a = e.target.closest && e.target.closest('a.lang');
+        if (!a) return;
+        // Remember the choice for a year: the bare address (gameeverstudio.com) then opens in this language.
+        const to = /\/es(\/|$)/.test(a.pathname) ? 'es' : 'en';
+        document.cookie = `lang=${to}; path=/; max-age=31536000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         const d = { t: Date.now(), y: scrollY };
         if (scrollY > 10) {
           const list = blocks();

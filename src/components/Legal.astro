@@ -1,19 +1,25 @@
 ---
-// Bottom line of every page: version on the left, rights on the right.
+// Bottom line of every page: who built the site on the left, rights on the right.
+// The version number is hidden while the site is live; set SHOW_VERSION to true to show it again during development.
+// It always stays in the data attributes (version, commit, build date) for checks.
 import { type Lang, useT } from '../i18n';
 import { BUILD } from '../data/build';
 
 interface Props { lang: Lang }
 const t = useT(Astro.props.lang);
+const SHOW_VERSION = false;
 ---
 
-<div class="legal">
-  <!-- Only the version is visible; commit and build date stay in data attributes for checks. -->
-  <span class="version mono" data-commit={BUILD.commit} data-built={BUILD.date}>{t('footer.version')} {BUILD.version}</span>
+<div class="legal" data-version={BUILD.version} data-commit={BUILD.commit} data-built={BUILD.date}>
+  {SHOW_VERSION
+    ? <span class="version mono">{t('footer.version')} {BUILD.version}</span>
+    : <span class="credit">{t('footer.builtBy')} <a href="https://playbold.agency/" target="_blank" rel="noopener">playbold.agency</a></span>}
   <span>© {new Date().getFullYear()} Game Ever. {t('footer.rights')}</span>
 </div>
 
 <style>
   .legal { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--fg2); }
   .version { font-size: 11px; color: var(--fg2); text-transform: none; letter-spacing: 0.04em; }
+  .credit a { color: var(--fg); }
+  .credit a:hover { color: var(--pink); }
 </style>

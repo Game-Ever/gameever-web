@@ -42,4 +42,4 @@ Los créditos de la web llegan hasta 2022 (de la web vieja). Faltan los de 2023,
 ## Marca
 - Sitio oficial: https://purosol.com.py/ (en la web: `clientUrl`, desde el 9/12/2026).
 - Logo con transparencia: https://purosol.com.py/assets/purosol-ngrfmV7q.webp (en la web: logo de clientes, `src/assets/clients/puro-sol.png`).
-- Logo horizontal en alta (1950×842, PNG con transparencia, archivo de 2015, mismo diseño que el actual): `material/Logo_Horizontal_PuroSol_Alta.png` (no está en git). Sirve si alguna vez hace falta el logo grande.
+- Logo horizontal en alta (1950×842, PNG con transparencia, archivo de 2015, mismo diseño que el actual): `material/logos/Logo_Horizontal_PuroSol_Alta.png` (no está en git). Sirve si alguna vez hace falta el logo grande.
